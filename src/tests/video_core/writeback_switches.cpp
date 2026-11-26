@@ -10,8 +10,10 @@ TEST_CASE("Overlap write-backs stay on only for the tested titles",
     using namespace VideoCommon::WritebackSwitches;
     REQUIRE(WritebackDefault(DuskbloodsNetworkTestProgramId));
     REQUIRE(WritebackDefault(KirbyForgottenLandNs2eProgramId));
+    REQUIRE(WritebackDefault(FireEmblemFortunesWeaveProgramId));
+    REQUIRE(WritebackDefault(0x04007EF01F8AE000ULL));
     REQUIRE_FALSE(WritebackDefault(0));
     REQUIRE_FALSE(WritebackDefault(0x01004D300C5AE000ULL));
-    REQUIRE_FALSE(WritebackDefault(0x04007EF01F8AE000ULL));
+    // Ocarina of Time stays off.
     REQUIRE_FALSE(WritebackDefault(0x0400486024DEC000ULL));
 }
