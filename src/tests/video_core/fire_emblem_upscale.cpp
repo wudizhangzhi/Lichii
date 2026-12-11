@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <array>
 #include <type_traits>
 #include <bit>
 #include <limits>
@@ -7,6 +8,7 @@
 #include "shader_recompiler/exception.h"
 #include "shader_recompiler/frontend/ampere/instruction.h"
 #include "video_core/fire_emblem_upscale.h"
+#include "video_core/native_lowering.h"
 
 namespace {
 using namespace Tegra::Texture;
@@ -302,4 +304,19 @@ TEST_CASE("Star Fox HDR B10G11R11 colour input is accepted", "[starfox_upscale]"
     rejected([](auto& image) { image.msaa_mode.Assign(MsaaMode::Msaa2x2); });
     rejected([](auto& image) { image.block_width.Assign(1); });
     rejected([](auto& image) { image.is_sparse.Assign(1); });
+}
+
+TEST_CASE("UsesTensorOps detects Ampere HMMA instructions", "[fe_upscale]") {
+    using Shader::Ampere::Instruction;
+    const std::array<Instruction, 2> plain{{
+        Instruction{{0x00007918, 0, 0, 0}}, // NOP
+        Instruction{{0x0000794d, 0, 0, 0}}, // EXIT
+    }};
+    REQUIRE_FALSE(VideoCommon::UsesTensorOps(plain));
+
+    const std::array<Instruction, 2> tensor{{
+        Instruction{{0x0000723c, 0, 0x800, 0}}, // HMMA.16816.F16
+        Instruction{{0x0000794d, 0, 0, 0}},     // EXIT
+    }};
+    REQUIRE(VideoCommon::UsesTensorOps(tensor));
 }

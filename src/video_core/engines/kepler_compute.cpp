@@ -884,7 +884,7 @@ constexpr u32 DLSS_CHECK_MISMATCH_PERCENT = 3;
 
 /// Track captured network passes and return whether native dispatch should be skipped.
 /// Spatial-only chains still dispatch natively and replace the display output afterward.
-bool KeplerCompute::ProcessGameDlss(u64 program_id, u64 native_key) {
+bool KeplerCompute::ProcessGameDlss(u64 program_id, u64 native_key, bool uses_tensor_ops) {
     using namespace VideoCommon::FireEmblemUpscale;
     const auto passes = CapturedPasses(program_id);
     if (!passes) {
@@ -927,8 +927,13 @@ bool KeplerCompute::ProcessGameDlss(u64 program_id, u64 native_key) {
     // scaling, no support), its own passes are skipped like a network dropped for good: the
     // replacement draws over their result anyway, and a pass that can't run (tensor operations
     // unavailable) would drop the prepass's jitter, motion vectors and depth the replacement needs.
+    // Also skip HMMA tensor passes on the very first evaluation before dlss_chain.programs is
+    // populated: otherwise GPUs without native tensor/FP16 hardware (e.g. NVIDIA Pascal GTX 1060)
+    // compile and execute hundreds of software-emulated HMMA ops on frame 1 even with Game DLSS
+    // off, risking a Windows TDR / VK_ERROR_DEVICE_LOST.
     return (blocker != VideoCore::GameDlssReason::None || DlssNetworkDroppedForGood()) &&
-           !passes->IsPrepass(native_key) && dlss_chain.programs.contains(native_key);
+           !passes->IsPrepass(native_key) &&
+           (dlss_chain.programs.contains(native_key) || uses_tensor_ops);
 }
 
 // The game's own DLSS network (its translated programs) is shown once every pass of an

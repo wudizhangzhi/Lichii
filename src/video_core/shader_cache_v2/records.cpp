@@ -155,6 +155,7 @@ std::shared_ptr<LoweredNativeCode> TakeProgramCode(ProgramRecord& record) {
                                      std::min(trap_count, record.native.size())));
     code->source_size = static_cast<size_t>(record.source_size);
     code->texture_bound = record.texture_bound;
+    code->uses_tensor_ops = UsesTensorOps(record.native);
     return code;
 }
 

@@ -34,6 +34,8 @@ struct LoweredNativeCode {
     /// Constant buffer holding the texture handles if the program requires one, otherwise ~0U
     /// (the engine's register value is used).
     u32 texture_bound = ~0U;
+    /// Whether the captured Ampere program contains HMMA tensor instructions (opcode 0x23c).
+    bool uses_tensor_ops{};
 };
 
 /// What the lowering of a native program takes besides its instructions
@@ -53,6 +55,9 @@ struct NativeLoweringInputs {
 /// program counter
 [[nodiscard]] bool LoadsProgramCounter(std::span<const Shader::Ampere::Instruction> native,
                                        bool geometry);
+
+/// Whether the captured Ampere program contains HMMA tensor matrix-multiply instructions.
+[[nodiscard]] bool UsesTensorOps(std::span<const Shader::Ampere::Instruction> native);
 
 /// Lowers a captured native program. It depends on its instructions, `inputs` and this build's
 /// lowering (see ShaderCacheV2::LoweringStamp) alone, so it can run again without guest memory.

@@ -404,7 +404,8 @@ const ShaderInfo* ShaderCache::ComputeShader() {
         throw FireEmblemUpscale::DispatchReplaced{};
     }
     if (kepler_compute->IsNativeMode() && shader->lowered_native &&
-        kepler_compute->ProcessGameDlss(program_id, shader->lowered_native->native_program_key)) {
+        kepler_compute->ProcessGameDlss(program_id, shader->lowered_native->native_program_key,
+                                        shader->lowered_native->uses_tensor_ops)) {
         throw FireEmblemUpscale::DispatchReplaced{};
     }
     return shader;

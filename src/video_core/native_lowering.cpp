@@ -30,6 +30,12 @@ bool LoadsProgramCounter(std::span<const Instruction> native, bool geometry) {
            });
 }
 
+bool UsesTensorOps(std::span<const Instruction> native) {
+    return std::ranges::any_of(native, [](const Instruction& instruction) {
+        return instruction.Bits(0, 12) == 0x23c;
+    });
+}
+
 Shader::Ampere::LoweredProgram LowerNativeProgram(std::span<const Instruction> native,
                                                   const NativeLoweringInputs& inputs) {
     const std::vector<u32> verified_traps = NativeTrapOffsets(native);
@@ -52,6 +58,7 @@ std::shared_ptr<LoweredNativeCode> MakeLoweredNativeCode(std::span<const Instruc
     result->native_program_key = Shader::Ampere::NativeProgramKey(native);
     result->texture_bound = lowered.required_texture_buffer;
     result->source_size = header_size + lowered.source_size;
+    result->uses_tensor_ops = UsesTensorOps(native);
     result->trap_prefix.assign(native.begin(), native.begin() + trap_count);
     auto& lowered_code = result->code;
     lowered_code.resize(sizeof(sph) / sizeof(u64));

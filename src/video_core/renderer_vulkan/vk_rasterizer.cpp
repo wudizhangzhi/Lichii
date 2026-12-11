@@ -6615,6 +6615,13 @@ bool RasterizerVulkan::UsesNvidiaDlss() const {
 }
 
 bool RasterizerVulkan::SupportsGameDlssNetwork() const {
+    // NVIDIA Pascal and older lack both cooperative matrix (tensor cores) and native float16, so
+    // software HMMA emulation falls back to bit-level FP32 half rounding and can exceed Windows
+    // TDR (VK_ERROR_DEVICE_LOST) on GTX 10-series GPUs. Keep them on the replacement upscaler.
+    if (device.IsNvidia() && device.GetNvidiaArch() <= NvidiaArchitecture::Arch_Pascal &&
+        !device.IsHostFloat16Supported()) {
+        return false;
+    }
     // Compute pipelines are created 32 threads wide where the device can be told to.
     return device.IsGuestWarpSizeSupported(VK_SHADER_STAGE_COMPUTE_BIT);
 }
