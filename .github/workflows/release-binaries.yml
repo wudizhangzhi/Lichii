@@ -29,6 +29,7 @@ on:
   push:
     branches:
       - nx2-experimental
+      - fe-weave-latest
     # A binary only changes when build inputs change; docs-only pushes skip the build.
     paths:
       - "src/**"
@@ -124,7 +125,7 @@ jobs:
           exit 1
 
       - name: Prepare release tag
-        if: (github.event_name == 'push' || inputs.publish_release) && !inputs.nightly
+        if: ((github.event_name == 'push' && github.ref == 'refs/heads/nx2-experimental') || inputs.publish_release) && !inputs.nightly
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1177,7 +1178,7 @@ jobs:
   release:
     name: Publish release
     needs: build
-    if: github.event_name == 'push' || inputs.publish_release
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/nx2-experimental') || inputs.publish_release
     runs-on: ubuntu-24.04
     permissions:
       contents: write
